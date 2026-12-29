@@ -635,8 +635,8 @@ body.low-mode .shelf-label{display:none}
         <div class="opt-row">
           <span class="opt-label">⏱ 시간</span>
           <div class="seg" data-group="duration" role="group" aria-label="시간 선택">
-            <button type="button" data-val="30">30초</button>
-            <button type="button" data-val="60" class="on">1분</button>
+            <button type="button" data-val="30" class="on">30초</button>
+            <button type="button" data-val="60">1분</button>
             <button type="button" data-val="120">2분</button>
           </div>
         </div>
@@ -677,7 +677,7 @@ body.low-mode .shelf-label{display:none}
     </div>
     <div class="hud-center">
       <div class="hud-main">
-        <div id="timer" class="timer">1:00</div>
+        <div id="timer" class="timer">0:30</div>
         <div id="seriesBadge" class="series-badge" title="누적 스코어 (몇 대 몇)" aria-label="누적 스코어"><span>🏆</span> <b class="sb0">0</b><span>:</span><b class="sb1">0</b></div>
       </div>
       <div class="bar"><div id="barFill" class="bar-fill"></div></div>
@@ -770,11 +770,11 @@ const STORE_SET = 'cakehouse-settings-v1';
 const STORE_SERIES = 'cakehouse-series-v1';
 const STORE_MUTE = 'cakehouse-muted-v1';
 
-const settings = { duration: 60, difficulty: 'medium', low: false, names: [...DEFAULT_NAMES] };
+const settings = { duration: 30, difficulty: 'medium', low: false, names: [...DEFAULT_NAMES] };
 let muted = false;
 const series = { wins: [0, 0], draws: 0 };
 
-const G = { running: false, paused: false, elapsed: 0, duration: 60, lastTs: 0, raf: 0, lastSec: -1, teams: [] };
+const G = { running: false, paused: false, elapsed: 0, duration: 30, lastTs: 0, raf: 0, lastSec: -1, teams: [] };
 /* 멀티터치: pointerId별로 어느 팀을 돌리고 있는지 독립 추적 */
 const drags = new Map();
 /* 🧽 행주 닦기: overflow 중인 팀의 pointerId별 독립 추적 */
@@ -1833,7 +1833,10 @@ function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_SET) || 'null');
     if (s) {
-      if ([30, 60, 120].includes(+s.duration)) settings.duration = +s.duration;
+      if ([30, 60, 120].includes(+s.duration)) {
+        // 예전 기본값(1분=60초)만 저장돼 있고 시간을 직접 고른 적이 없으면 새 기본값 30초로 옮김
+        settings.duration = (+s.duration === 60 && !s.timeChosen) ? 30 : +s.duration;
+      }
       if (DIFF[s.difficulty]) settings.difficulty = s.difficulty;
       settings.low = !!s.low;
       if (Array.isArray(s.names) && s.names.length === 2) {
@@ -1879,7 +1882,8 @@ function init() {
       if (!btn || !seg.contains(btn)) return;
       const group = seg.dataset.group;
       if (group === 'duration') {
-        settings.duration = +btn.dataset.val || 60;
+        settings.duration = +btn.dataset.val || 30;
+        settings.timeChosen = true;
         saveSettings(); syncSettingsUI(); sfx.click();
       } else if (group === 'difficulty') {
         settings.difficulty = DIFF[btn.dataset.val] ? btn.dataset.val : 'medium';
