@@ -362,7 +362,7 @@ body[data-screen="game"] #bg::after{
 .bowl.engaged .bowl-status{color:var(--accent-d)}
 
 .toast{
-  position:absolute;left:50%;top:4%;transform:translate(-50%,-6px) scale(.8);opacity:0;z-index:4;
+  position:absolute;left:50%;top:4%;transform:translate(-50%,-6px) scale(.8);opacity:0;z-index:9;
   font-family:var(--font-title);font-size:clamp(12px, calc(var(--bowl) * .09), 30px);
   color:#fff;background:linear-gradient(180deg,#f08a7f,#d95f55);
   border:2.5px solid #fffaf0;border-radius:999px;padding:.18em .85em;white-space:nowrap;
@@ -370,7 +370,7 @@ body[data-screen="game"] #bg::after{
 }
 .team.team1 .toast{background:linear-gradient(180deg,#5bb39a,#3a907a)}
 .gain{
-  position:absolute;left:50%;top:19%;transform:translate(-50%,0);opacity:0;z-index:5;
+  position:absolute;left:50%;top:19%;transform:translate(-50%,0);opacity:0;z-index:10;
   font-family:var(--font-title);font-size:clamp(12px, calc(var(--bowl) * .072), 26px);color:#5a2d12;
   background:linear-gradient(180deg,#ffe08f,#f8b040);border:2px solid #fffaf0;border-radius:999px;
   padding:.04em .62em;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(150,90,20,.35);
@@ -409,6 +409,70 @@ body[data-screen="game"] #bg::after{
 @keyframes itemPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.18) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 .shelf-item img{width:100%;height:100%;object-fit:contain;display:block}
 .shelf-item.more{display:grid;place-items:center;font-family:var(--font-title);font-size:clamp(10px,1.6dvh,16px);color:var(--accent-d);background:var(--soft);animation:none}
+
+/* ---------- 💥 넘침 게이지 · 🧽 행주 · 🍓 토핑 고르기 ---------- */
+.over-meter{
+  position:absolute;left:clamp(4px,1.1%,12px);top:clamp(4px,1.2%,12px);z-index:6;
+  display:flex;flex-direction:column;gap:clamp(1px,.2dvh,4px);align-items:stretch;
+  width:clamp(104px, calc(var(--bowl) * .46), 230px);
+  background:rgba(255,250,240,.95);border:2px solid #e8c9a2;border-radius:14px;
+  padding:clamp(2px,.35dvh,6px) clamp(5px,.5vw,10px);
+  box-shadow:0 2px 0 rgba(200,160,110,.35), 0 4px 10px rgba(120,80,40,.12);
+  pointer-events:none;--ov:#4fae6c;
+}
+.over-meter[data-lv="1"]{--ov:#d98e16;border-color:#f1cf8a}
+.over-meter[data-lv="2"]{--ov:#d83a2c;border-color:#f0a59d;animation:omPulse .32s ease-in-out infinite alternate}
+@keyframes omPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+.om-top{display:flex;align-items:center;justify-content:space-between;gap:3px;line-height:1.1;min-width:0}
+.om-title{display:inline-flex;align-items:center;gap:.2em;font-family:var(--font-title);font-size:clamp(9px,calc(var(--bowl)*.043),20px);color:#8a5a36;white-space:nowrap}
+.om-ico{font-size:1.05em;line-height:1}
+.om-state{font-family:var(--font-title);font-size:clamp(10px,calc(var(--bowl)*.048),22px);color:var(--ov);white-space:nowrap;font-weight:400}
+.om-bar{position:relative;height:clamp(7px,calc(var(--bowl)*.032),15px);border-radius:99px;background:#f6e3c8;overflow:hidden;box-shadow:inset 0 1px 2px rgba(150,100,50,.22)}
+.om-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#8fd6a2,#4fae6c)}
+.over-meter[data-lv="1"] .om-fill{background:linear-gradient(90deg,#ffd166,#eda12a)}
+.over-meter[data-lv="2"] .om-fill{background:linear-gradient(90deg,#ff8c76,#d83a2c)}
+.team.picking .over-meter{opacity:.28}
+
+.team.overflowing{border-color:#e68076;box-shadow:0 0 0 3px rgba(224,72,58,.30), 0 8px 22px rgba(110,70,30,.18), inset 0 2px 0 rgba(255,255,255,.85)}
+.team.overflowing .gauge-fg{stroke:#e0483a}
+.team.overflowing .bowl-status{background:#fff1ee;border-color:#f0b2a9;color:#c0392c}
+.team.picking .bowl-status{background:#fff7e4;border-color:#eccb96;color:#8a5a24}
+.team.wrong-shake{animation:wrongShake .46s ease}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}14%{transform:translateX(-9px) rotate(-.7deg)}32%{transform:translateX(8px) rotate(.7deg)}50%{transform:translateX(-7px)}68%{transform:translateX(5px)}84%{transform:translateX(-3px)}}
+
+.splat-layer{position:absolute;inset:0;z-index:6;pointer-events:none}
+.splat{position:absolute;width:var(--sz,90px);height:var(--sz,90px);transform:translate(-50%,-50%) scale(1);pointer-events:none;transition:transform .07s linear,opacity .07s linear;will-change:transform}
+.splat svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 5px rgba(120,70,30,.30));animation:splatPop .34s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes splatPop{0%{transform:scale(1.85);opacity:0}55%{opacity:1}100%{transform:scale(1);opacity:1}}
+
+.cloth{position:absolute;left:50%;top:50%;z-index:7;display:none;width:clamp(58px, calc(var(--bowl) * .25), 132px);aspect-ratio:6/5;pointer-events:none;
+  transform:translate(-50%,-50%) rotate(var(--tilt,-8deg));filter:drop-shadow(0 5px 6px rgba(110,70,30,.32));will-change:transform,left,top}
+.cloth.show{display:block}
+.cloth.idle{animation:clothBob 1.05s ease-in-out infinite}
+@keyframes clothBob{
+  0%,100%{transform:translate(-50%,-50%) rotate(calc(var(--tilt,-8deg) - 7deg)) scale(1)}
+  50%{transform:translate(-50%,-50%) rotate(calc(var(--tilt,-8deg) + 8deg)) scale(1.07)}
+}
+.cloth svg{width:100%;height:100%;display:block;overflow:visible}
+
+.topping-tray{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.9dvh,12px);padding:clamp(5px,1.1dvh,12px);border-radius:18px;background:rgba(255,249,238,.74);backdrop-filter:blur(2px);touch-action:none}
+.team.picking .topping-tray{display:flex;animation:trayIn .32s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes trayIn{0%{opacity:0;transform:scale(.82)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+.tray-title{font-family:var(--font-title);font-size:clamp(13px,calc(var(--bowl)*.068),30px);color:#7a4a1e;background:#fff7e4;border:2px solid #eac997;border-radius:999px;padding:.06em .8em;white-space:nowrap;box-shadow:0 2px 0 rgba(200,160,110,.35);line-height:1.25}
+.topping-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,.9dvh,12px);width:min(100%,480px)}
+.topping-btn{display:flex;align-items:center;justify-content:center;gap:.26em;min-width:0;
+  font-family:var(--font-title);font-size:clamp(13px,calc(var(--bowl)*.095),30px);color:#5a3620;line-height:1.1;
+  background:linear-gradient(180deg,#fffdf6,#fff0d6);border:3px solid #e3b77f;border-radius:clamp(12px,1.8dvh,20px);
+  padding:clamp(4px,.85dvh,12px) clamp(4px,.45vw,10px);cursor:pointer;white-space:nowrap;
+  box-shadow:0 4px 0 #cf9c64, 0 8px 14px rgba(140,90,40,.18);touch-action:none}
+.topping-btn .tp-emoji{font-size:1.55em;line-height:1;flex:0 0 auto}
+.topping-btn .tp-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topping-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #cf9c64}
+@media (max-width: 700px){
+  .topping-tray{padding:4px 6px;gap:4px;border-radius:14px}
+  .topping-btn{border-width:2.5px;box-shadow:0 3px 0 #cf9c64}
+  .cloth{filter:drop-shadow(0 3px 4px rgba(110,70,30,.3))}
+}
 
 /* 1학년 낮추기 모드 (인게임) */
 body.low-mode .team{padding-top:clamp(2px,.35dvh,5px);gap:clamp(2px,.4dvh,5px)}
@@ -567,7 +631,7 @@ body.low-mode .shelf-label{display:none}
         <div class="team-row">
           <label class="team-field t0"><span class="tf-ico">🧓</span><input id="name0" type="text" maxlength="12" value="할머니 케이크" autocomplete="off" enterkeyhint="done" aria-label="왼쪽 팀 이름"></label>
           <span class="vs">vs</span>
-          <label class="team-field t1"><span class="tf-ico">👧</span><input id="name1" type="text" maxlength="12" value="전루시 케이크" autocomplete="off" enterkeyhint="done" aria-label="오른쪽 팀 이름"></label>
+          <label class="team-field t1"><span class="tf-ico">👧</span><input id="name1" type="text" maxlength="12" value="꼬마 요리사 케이크" autocomplete="off" enterkeyhint="done" aria-label="오른쪽 팀 이름"></label>
         </div>
         <div class="opt-row">
           <span class="opt-label">⏱ 시간</span>
@@ -596,7 +660,7 @@ body.low-mode .shelf-label{display:none}
           <span class="sc-label">🏆 누적 스코어</span>
           <span class="sc-side t0"><span class="sc-name sc-name0">할머니 케이크</span><b class="sc-num sb0">0</b></span>
           <span class="sc-colon">:</span>
-          <span class="sc-side t1"><b class="sc-num sb1">0</b><span class="sc-name sc-name1">전루시 케이크</span></span>
+          <span class="sc-side t1"><b class="sc-num sb1">0</b><span class="sc-name sc-name1">꼬마 요리사 케이크</span></span>
           <button id="resetScoreBtn" class="sc-reset" type="button" aria-label="누적 스코어 지우기">🗑 지우기</button>
         </div>
       </div>
@@ -671,17 +735,29 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;
 const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const DEFAULT_NAMES = ['할머니 케이크', '전루시 케이크'];
+const DEFAULT_NAMES = ['할머니 케이크', '꼬마 요리사 케이크'];
+const LEGACY_NAME1 = '전루시 케이크';   // 예전 기본 팀 이름 → 저장돼 있으면 새 기본 이름으로 옮김
+/* top: 토핑 고르기 버튼에 쓰는 짧은 이름 · emoji: 토핑 그림 */
 const CAKES = [
-  { id: 'cream',      name: '생크림 케이크',   img: 'assets/cakes/cream.webp' },
-  { id: 'strawberry', name: '딸기 케이크',     img: 'assets/cakes/strawberry.webp' },
-  { id: 'choco',      name: '초코 케이크',     img: 'assets/cakes/choco.webp' },
-  { id: 'sweetpotato',name: '고구마 케이크',   img: 'assets/cakes/sweetpotato.webp' },
-  { id: 'blueberry',  name: '블루베리 케이크', img: 'assets/cakes/blueberry.webp' },
-  { id: 'carrot',     name: '당근 케이크',     img: 'assets/cakes/carrot.webp' },
-  { id: 'lemon',      name: '레몬 케이크',     img: 'assets/cakes/lemon.webp' },
-  { id: 'banana',     name: '바나나 케이크',   img: 'assets/cakes/banana.webp' },
+  { id: 'cream',      name: '생크림 케이크',   img: 'assets/cakes/cream.webp',      top: '생크림',   emoji: '🍦' },
+  { id: 'strawberry', name: '딸기 케이크',     img: 'assets/cakes/strawberry.webp', top: '딸기',     emoji: '🍓' },
+  { id: 'choco',      name: '초코 케이크',     img: 'assets/cakes/choco.webp',      top: '초코',     emoji: '🍫' },
+  { id: 'sweetpotato',name: '고구마 케이크',   img: 'assets/cakes/sweetpotato.webp',top: '고구마',   emoji: '🍠' },
+  { id: 'blueberry',  name: '블루베리 케이크', img: 'assets/cakes/blueberry.webp',  top: '블루베리', emoji: '🫐' },
+  { id: 'carrot',     name: '당근 케이크',     img: 'assets/cakes/carrot.webp',     top: '당근',     emoji: '🥕' },
+  { id: 'lemon',      name: '레몬 케이크',     img: 'assets/cakes/lemon.webp',      top: '레몬',     emoji: '🍋' },
+  { id: 'banana',     name: '바나나 케이크',   img: 'assets/cakes/banana.webp',     top: '바나나',   emoji: '🍌' },
 ];
+/* 💥 넘침 게이지 튜닝: 속도(rad/s)가 warn을 넘으면 heat가 오르고 1이 되면 크림이 넘침 */
+const OVER = {
+  warn: 11,       // 이 속도(라디안/초) 넘으면 '주의'부터 차오름 (약 1.75바퀴/초)
+  block: 15,      // 이보다 빠르면(마구 돌리기) 휘핑 진행은 멈추고 넘침 게이지만 차오름
+  warm: 0.032,    // 조심스럽게 돌려도 아주 천천히 차오르는 열기
+  gain: 0.070,    // warn 초과분 1 rad/s당 초당 더 차오르는 양
+  cool: 0.24,     // 손을 멈추면 식는 속도(초당)
+  lv1: 0.45,      // 주의
+  lv2: 0.80,      // 위험!
+};
 /* 난이도별 목표 회전량(라디안): 하 3바퀴 / 중 5바퀴 / 상 8바퀴 */
 const DIFF = {
   easy:   { target: TAU * 3, name: '하 · 가벼운 휘핑' },
@@ -702,6 +778,8 @@ const series = { wins: [0, 0], draws: 0 };
 const G = { running: false, paused: false, elapsed: 0, duration: 60, lastTs: 0, raf: 0, lastSec: -1, teams: [] };
 /* 멀티터치: pointerId별로 어느 팀을 돌리고 있는지 독립 추적 */
 const drags = new Map();
+/* 🧽 행주 닦기: overflow 중인 팀의 pointerId별 독립 추적 */
+const wipes = new Map();
 
 const bgm = $('#bgm');
 const arenaEl = $('#arena');
@@ -759,6 +837,26 @@ const sfx = {
     noiseBurst(0.2, { vol: 0.055, when: 0.02, hp: 2400, lp: 7200 });
   },
   tick() { tone(880, 0.06, { type: 'square', vol: 0.05 }); },
+  splat() {
+    tone(190, 0.2, { type: 'sine', vol: 0.22, slideTo: 65 });
+    noiseBurst(0.17, { vol: 0.15, hp: 260, lp: 1100 });
+    tone(540, 0.07, { type: 'triangle', vol: 0.07, when: 0.02 });
+  },
+  wipe() {
+    noiseBurst(0.085, { vol: 0.06, hp: 1800, lp: 4200 });
+  },
+  clean() {
+    [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, 0.15, { type: 'triangle', vol: 0.11, when: i * 0.06 }));
+    noiseBurst(0.16, { vol: 0.04, hp: 2600, lp: 6800 });
+  },
+  wrong() {
+    tone(440, 0.16, { type: 'sawtooth', vol: 0.10, slideTo: 300 });
+    tone(320, 0.16, { type: 'sawtooth', vol: 0.10, when: 0.13, slideTo: 200 });
+    noiseBurst(0.1, { vol: 0.07, hp: 250, lp: 900 });
+  },
+  topping() {
+    [783.99, 987.77].forEach((f, i) => tone(f, 0.11, { type: 'triangle', vol: 0.10, when: i * 0.06 }));
+  },
   fanfare() {
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.24, { type: 'triangle', vol: 0.15, when: i * 0.12 }));
     [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(f, 0.95, { type: 'sine', vol: 0.06, when: 0.64 }));
@@ -905,6 +1003,40 @@ function whiskSVG() {
   </g>`;
 }
 
+/* 💥 넘친 생크림 덩어리 (하얀 크림 블롭) */
+const SPLAT_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M50 10 C62 8 72 14 76 24 C84 24 92 32 90 42 C98 48 98 60 90 68 C92 78 82 88 70 86 C64 94 52 96 44 90 C34 96 22 90 20 80 C10 78 4 68 8 58 C0 50 2 38 10 32 C8 22 18 14 28 16 C34 8 44 8 50 10 Z" fill="#fffdf7" stroke="#eeddc2" stroke-width="2.6" stroke-linejoin="round"/>
+  <ellipse cx="42" cy="42" rx="15" ry="10" fill="#ffffff"/>
+  <path d="M28 60 Q34 68 44 64" stroke="#f1e0c4" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <circle cx="78" cy="83" r="5" fill="#fffdf7" stroke="#eeddc2" stroke-width="2"/>
+  <circle cx="15" cy="20" r="4" fill="#fffdf7" stroke="#eeddc2" stroke-width="2"/>
+</svg>`;
+
+/* 🧽 파스텔 체크 행주 (팀별 핑크/민트, 고무줄 대신 귀여운 얼굴) */
+const CLOTH_COLORS = [
+  { pat: '#ffc4d3', edge: '#e98fa6', ink: '#7a453f' },
+  { pat: '#b4e5d4', edge: '#6cbba4', ink: '#35594f' },
+];
+function clothSVG(t) {
+  const c = CLOTH_COLORS[t];
+  return `<svg viewBox="0 0 120 100" aria-hidden="true">
+    <defs>
+      <pattern id="ging${t}" width="24" height="24" patternUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="#fffaf3"/>
+        <rect width="12" height="24" fill="${c.pat}" opacity=".62"/>
+        <rect width="24" height="12" fill="${c.pat}" opacity=".62"/>
+      </pattern>
+    </defs>
+    <path d="M20 8 H100 Q112 8 112 20 V70 Q112 82 100 82 H78 L70 92 L62 82 H20 Q8 82 8 70 V20 Q8 8 20 8 Z" fill="url(#ging${t})" stroke="${c.edge}" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M20 15 H100 Q105 15 105 20 V70 Q105 75 100 75 H20 Q15 75 15 70 V20 Q15 15 20 15 Z" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".85"/>
+    <circle cx="45" cy="42" r="3.4" fill="${c.ink}"/>
+    <circle cx="75" cy="42" r="3.4" fill="${c.ink}"/>
+    <path d="M52 53 Q60 61 68 53" fill="none" stroke="${c.ink}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="36" cy="52" r="4.6" fill="#ff9db5" opacity=".5"/>
+    <circle cx="84" cy="52" r="4.6" fill="#ff9db5" opacity=".5"/>
+  </svg>`;
+}
+
 function teamHTML(t) {
   return `
   <section class="team team${t}" data-team="${t}">
@@ -921,6 +1053,10 @@ function teamHTML(t) {
       </div>
     </div>
     <div class="bowl-zone" data-team="${t}">
+      <div class="over-meter" data-lv="0" aria-label="조심! 넘침 게이지">
+        <div class="om-top"><span class="om-title"><span class="om-ico">😊</span> 조심! 넘침</span><span class="om-state">안정</span></div>
+        <div class="om-bar"><i class="om-fill"></i></div>
+      </div>
       <div class="bowl">
         <svg class="gauge" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="gauge-bg" cx="50" cy="50" r="46"></circle>
@@ -938,6 +1074,12 @@ function teamHTML(t) {
         <div class="toast"></div>
         <div class="gain">+1판</div>
         <div class="fx" aria-hidden="true"></div>
+      </div>
+      <div class="splat-layer" aria-hidden="true"></div>
+      <div class="cloth" aria-hidden="true">${clothSVG(t)}</div>
+      <div class="topping-tray" role="group" aria-label="토핑 고르기">
+        <div class="tray-title">🍓 어떤 토핑 올릴까?</div>
+        <div class="topping-btns"></div>
       </div>
     </div>
     <div class="shelf">
@@ -966,10 +1108,21 @@ function buildArena() {
     madeEl: $('.made', el),
     winsEl: $('.wins', el),
     shelfEl: $('.shelf-items', el),
+    meterEl: $('.over-meter', el),
+    heatFillEl: $('.om-fill', el),
+    heatStateEl: $('.om-state', el),
+    heatIcoEl: $('.om-ico', el),
+    splatEl: $('.splat-layer', el),
+    clothEl: $('.cloth', el),
+    trayEl: $('.topping-tray', el),
+    trayBtnsEl: $('.topping-btns', el),
     name: DEFAULT_NAMES[t],
     made: 0, madeList: [], accum: 0, whiskAngle: 0, speed: 0,
     dragging: false, p: 0, lastMoveT: 0, lastSwishT: 0, order: null,
-    celebrateT: 0,
+    celebrateT: 0, wrongT: 0,
+    /* 💥 넘침 · 🧽 행주 · 🍓 토핑 고르기 상태 (팀별 완전 독립) */
+    heat: 0, heatLv: -1, overflow: false, topping: false,
+    splats: [], toppingOptions: [], lastWipeSfxT: 0,
   }));
   G.teams.forEach((T) => {
     const z = T.zoneEl;
@@ -978,6 +1131,11 @@ function buildArena() {
     z.addEventListener('pointerup', onZoneUp);
     z.addEventListener('pointercancel', onZoneUp);
     z.addEventListener('lostpointercapture', onZoneUp);
+    T.trayEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.topping-btn');
+      if (!btn || !T.trayEl.contains(btn)) return;
+      pickTopping(T.t, btn.dataset.topping);
+    });
   });
 }
 
@@ -992,22 +1150,53 @@ function pointerAngle(e, c) {
   const dx = e.clientX - c.cx, dy = e.clientY - c.cy;
   return { a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) / c.r };
 }
+function zonePoint(e, zone) {
+  const r = zone.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
 function onZoneDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.target.closest && e.target.closest('.topping-tray')) return;   // 토핑 버튼은 click으로 처리
   e.preventDefault();
   const zone = e.currentTarget;
   if (!G.running || G.paused) return;
   const t = +zone.dataset.team;
+  const T = G.teams[t];
+  if (T.overflow) {
+    // 🧽 행주 닦기: 이 팀만 overflow 상태 → 이 포인터는 닦기 담당
+    try { zone.setPointerCapture(e.pointerId); } catch (err) {}
+    const p = zonePoint(e, zone);
+    wipes.set(e.pointerId, { team: t, x: p.x, y: p.y });
+    T.clothEl.classList.add('show');
+    T.clothEl.classList.remove('idle');
+    moveCloth(T, p.x, p.y, 0);
+    wipeAt(T, p.x, p.y, 0);
+    return;
+  }
+  if (T.topping) return;   // 100% 토핑 고르는 중에는 휘핑 잠금
   const c = bowlCenter(zone);
   const { a } = pointerAngle(e, c);
   try { zone.setPointerCapture(e.pointerId); } catch (err) {}
   drags.set(e.pointerId, { team: t, last: a, lastT: performance.now() });
-  const T = G.teams[t];
   T.dragging = true;
   T.lastMoveT = performance.now();
   T.el.classList.add('dragging');
 }
 function onZoneMove(e) {
+  const w = wipes.get(e.pointerId);
+  if (w) {
+    e.preventDefault();
+    if (!G.running || G.paused) return;
+    const zone = e.currentTarget;
+    const T = G.teams[w.team];
+    const p = zonePoint(e, zone);
+    const dx = p.x - w.x;
+    const moved = Math.hypot(dx, p.y - w.y);
+    w.x = p.x; w.y = p.y;
+    moveCloth(T, p.x, p.y, dx);
+    wipeAt(T, p.x, p.y, moved);
+    return;
+  }
   const d = drags.get(e.pointerId);
   if (!d) return;
   e.preventDefault();
@@ -1026,10 +1215,10 @@ function onZoneMove(e) {
 }
 function feedRotation(t, da) {
   const T = G.teams[t];
+  if (T.overflow || T.topping) return;   // 넘침·토핑 고르기 중에는 휘핑 멈춤
   const now = performance.now();
   const dt = Math.max(8, now - (T.lastMoveT || now - 16));
   T.lastMoveT = now;
-  T.accum += Math.abs(da);
   T.whiskAngle += da;
   const inst = Math.abs(da) / (dt / 1000);
   T.speed = T.speed * 0.68 + inst * 0.32;
@@ -1037,11 +1226,22 @@ function feedRotation(t, da) {
     T.lastSwishT = now;
     sfx.swish(clamp(inst / 18, 0, 1));
   }
+  // 과속(OVER.block 초과)은 휘핑 진행 없이 넘침 게이지만 차오름
+  if (inst <= OVER.block) T.accum += Math.abs(da);
   const target = DIFF[settings.difficulty].target;
-  if (T.accum >= target) completeCake(t);
+  if (T.accum >= target) { T.accum = target; enterTopping(t); }
   else renderTeam(t);
 }
 function onZoneUp(e) {
+  const w = wipes.get(e.pointerId);
+  if (w) {
+    wipes.delete(e.pointerId);
+    const T = G.teams[w.team];
+    let any = false;
+    for (const v of wipes.values()) if (v.team === w.team) any = true;
+    if (!any && T.overflow) clothHome(T);   // 손을 떼면 행주는 볼 가운데로 돌아와 기다림
+    return;
+  }
   const d = drags.get(e.pointerId);
   if (!d) return;
   drags.delete(e.pointerId);
@@ -1050,6 +1250,187 @@ function onZoneUp(e) {
   for (const v of drags.values()) if (v.team === d.team) any = true;
   if (!any) { T.dragging = false; T.el.classList.remove('dragging'); }
 }
+
+/* ============================================================
+   💥 넘침 게이지 · 🧽 행주 닦기 · 🍓 토핑 고르기
+   ============================================================ */
+function updateHeatUI(T) {
+  const h = clamp(T.heat, 0, 1);
+  const lv = h >= OVER.lv2 ? 2 : h >= OVER.lv1 ? 1 : 0;
+  T.heatFillEl.style.width = (h * 100).toFixed(1) + '%';
+  if (lv !== T.heatLv) {
+    T.heatLv = lv;
+    T.meterEl.dataset.lv = String(lv);
+    T.heatStateEl.textContent = ['안정', '주의', '위험!'][lv];
+    T.heatIcoEl.textContent = ['😊', '😮', '😱'][lv];
+  }
+}
+function updateHeat(dt) {
+  for (const T of G.teams) {
+    if (T.overflow) continue;              // 넘친 뒤에는 게이지 꽉 찬 빨강 유지
+    if (T.topping) { T.heat = Math.max(0, T.heat - OVER.cool * 2 * dt); updateHeatUI(T); continue; }
+    if (T.dragging && T.speed > OVER.warn) {
+      T.heat += (OVER.warm + (T.speed - OVER.warn) * OVER.gain) * dt;   // 과속 → 위험!
+    } else if (T.dragging) {
+      T.heat += OVER.warm * dt * clamp(T.speed / 6, 0, 1);              // 조심스럽게 → 아주 천천히
+    } else {
+      T.heat -= OVER.cool * dt;                                         // 손 멈추면 식음
+    }
+    T.heat = clamp(T.heat, 0, 1);
+    if (T.heat >= 1) triggerOverflow(T.t);
+    else updateHeatUI(T);
+  }
+}
+function moveCloth(T, x, y, dx) {
+  T.clothEl.style.left = x.toFixed(1) + 'px';
+  T.clothEl.style.top = y.toFixed(1) + 'px';
+  const tilt = clamp(dx * 1.8, -22, 22) - 6;
+  T.clothEl.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
+}
+function clothHome(T) {
+  // 행주는 볼 가운데에서 통통 기다림 → 손가락을 대면 따라다니며 닦음
+  const zr = T.zoneEl.getBoundingClientRect();
+  const br = T.bowlEl.getBoundingClientRect();
+  T.clothEl.style.left = (br.left + br.width / 2 - zr.left).toFixed(1) + 'px';
+  T.clothEl.style.top = (br.top + br.height / 2 - zr.top).toFixed(1) + 'px';
+  T.clothEl.style.setProperty('--tilt', '-8deg');
+  T.clothEl.classList.add('show', 'idle');
+}
+function spawnSplats(t) {
+  const T = G.teams[t];
+  const zone = T.zoneEl;
+  const zr = zone.getBoundingClientRect();
+  const br = T.bowlEl.getBoundingClientRect();
+  const cx = br.left + br.width / 2 - zr.left;
+  const cy = br.top + br.height / 2 - zr.top;
+  const r = br.width / 2;
+  const n = Math.random() < 0.55 ? 4 : 3;                 // 3~4곳
+  const size = Math.round(clamp(br.width * 0.25, 58, 150));
+  // 위·아래 가운데(토스트·% 표시)를 피한 네 자리 중 n곳에 철퍽
+  const base = [0.393, 2.749, 3.534, 5.891];
+  for (let i = base.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [base[i], base[j]] = [base[j], base[i]];
+  }
+  T.splatEl.innerHTML = '';
+  T.splats = [];
+  for (let i = 0; i < n; i++) {
+    const a = base[i] + rand(-0.16, 0.16);
+    const dist = r * rand(0.64, 0.92);
+    const x = clamp(cx + Math.cos(a) * dist, size * 0.45, Math.max(size * 0.45, zr.width - size * 0.45));
+    const y = clamp(cy + Math.sin(a) * dist, size * 0.45, Math.max(size * 0.45, zr.height - size * 0.45));
+    const el = document.createElement('div');
+    el.className = 'splat';
+    el.style.left = x.toFixed(1) + 'px';
+    el.style.top = y.toFixed(1) + 'px';
+    el.style.setProperty('--sz', size + 'px');
+    el.innerHTML = SPLAT_SVG;
+    T.splatEl.appendChild(el);
+    T.splats.push({ el, x, y, r: size / 2, hp: 1, dead: false });
+  }
+}
+function triggerOverflow(t) {
+  const T = G.teams[t];
+  if (T.overflow || T.topping || !G.running || G.paused) return;
+  T.overflow = true;
+  T.heat = 1;
+  T.speed = 0;
+  for (const [pid, d] of [...drags]) if (d.team === t) drags.delete(pid);
+  T.dragging = false;
+  T.el.classList.remove('dragging');
+  T.el.classList.add('overflowing');
+  showToast(t, '💥 앗! 크림이 넘쳤어요!');
+  sfx.splat();
+  spawnSplats(t);
+  clothHome(T);
+  T.statusEl.textContent = '🧽 행주로 닦아요!';
+  updateHeatUI(T);
+}
+function wipeAt(T, x, y, moved) {
+  if (!T.overflow) return;
+  let hit = false;
+  for (const s of T.splats) {
+    if (s.dead) continue;
+    if (Math.hypot(x - s.x, y - s.y) > s.r * 1.3 + 8) continue;
+    hit = true;
+    s.hp -= 0.17 + Math.min(0.22, moved / Math.max(30, s.r * 2.4));
+    if (s.hp <= 0) {
+      s.hp = 0; s.dead = true;
+      s.el.style.transform = 'translate(-50%,-50%) scale(.12)';
+      s.el.style.opacity = '0';
+      const el = s.el;
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 220);
+    } else {
+      s.el.style.transform = `translate(-50%,-50%) scale(${(0.55 + 0.45 * s.hp).toFixed(3)})`;
+      s.el.style.opacity = (0.42 + 0.58 * s.hp).toFixed(2);
+    }
+  }
+  if (!hit) return;
+  const now = performance.now();
+  if (now - T.lastWipeSfxT > 75) { T.lastWipeSfxT = now; sfx.wipe(); }
+  if (T.splats.every(s => s.dead)) finishOverflow(T.t);
+}
+function finishOverflow(t) {
+  const T = G.teams[t];
+  if (!T.overflow) return;
+  T.overflow = false;
+  T.heat = 0;
+  T.speed = 0;
+  T.splats.forEach(s => { if (s.el.parentNode) s.el.remove(); });
+  T.splats = [];
+  T.splatEl.innerHTML = '';
+  T.el.classList.remove('overflowing');
+  T.clothEl.classList.remove('show', 'idle');
+  for (const [pid, w] of [...wipes]) if (w.team === t) wipes.delete(pid);
+  showToast(t, '✨ 깨끗해졌다!');
+  sfx.clean();
+  updateHeatUI(T);
+  renderTeam(t);   // 멈췄던 그 지점 그대로 이어서
+}
+function enterTopping(t) {
+  const T = G.teams[t];
+  if (T.topping || T.overflow) return;
+  T.topping = true;
+  T.accum = DIFF[settings.difficulty].target;
+  T.speed = 0;
+  for (const [pid, d] of [...drags]) if (d.team === t) drags.delete(pid);
+  T.dragging = false;
+  T.el.classList.remove('dragging');
+  // 보기 4개: 주문 케이크의 정답 토핑 1 + 오답 토핑 3 (순서는 섞기)
+  const wrong = CAKES.filter(c => c.id !== T.order.id).sort(() => Math.random() - 0.5).slice(0, 3);
+  const opts = [T.order, ...wrong].sort(() => Math.random() - 0.5);
+  T.toppingOptions = opts.map(c => c.id);
+  T.trayBtnsEl.innerHTML = opts.map(c =>
+    `<button type="button" class="topping-btn" data-topping="${c.id}" aria-label="${c.top} 토핑 올리기"><span class="tp-emoji">${c.emoji}</span><span class="tp-name">${c.top}</span></button>`
+  ).join('');
+  T.el.classList.add('picking');
+  showToast(t, '🎉 100%! 토핑을 골라요!');
+  sfx.topping();
+  renderTeam(t);
+  T.statusEl.textContent = '🍓 토핑 고르기!';
+}
+function pickTopping(t, id) {
+  const T = G.teams[t];
+  if (!T.topping || !G.running || G.paused) return;
+  if (id === T.order.id) {
+    T.topping = false;
+    T.el.classList.remove('picking');
+    T.trayBtnsEl.innerHTML = '';
+    completeCake(t);
+  } else {
+    T.topping = false;
+    T.el.classList.remove('picking');
+    T.trayBtnsEl.innerHTML = '';
+    T.accum = DIFF[settings.difficulty].target * 0.75;   // 실수 → 게이지 75%로 깎임
+    showToast(t, '😵 어떡해! 딴 토핑 올렸다!');
+    sfx.wrong();
+    T.el.classList.remove('wrong-shake'); void T.el.offsetWidth; T.el.classList.add('wrong-shake');
+    clearTimeout(T.wrongT);
+    T.wrongT = setTimeout(() => T.el.classList.remove('wrong-shake'), 480);
+    renderTeam(t);
+  }
+}
+
 
 /* ============================================================
    주문 / 완성 / 렌더
@@ -1126,6 +1507,8 @@ function completeCake(t) {
   T.made++;
   T.madeList.push(c);
   T.accum = 0;
+  T.heat = 0;
+  updateHeatUI(T);
   T.madeEl.textContent = T.made;
   renderTeam(t);
   renderShelf(t, true);
@@ -1271,11 +1654,17 @@ function startGame() {
   G.duration = settings.duration;
   G.elapsed = 0; G.lastTs = performance.now(); G.lastSec = -1;
   G.running = true; G.paused = false;
-  drags.clear();
+  drags.clear(); wipes.clear();
   G.teams.forEach((T, t) => {
     T.made = 0; T.madeList = []; T.accum = 0; T.whiskAngle = 0; T.speed = 0;
     T.dragging = false; T.p = 0; T.order = null; T.lastMoveT = 0; T.lastSwishT = 0;
-    T.el.classList.remove('dragging', 'celebrate');
+    T.heat = 0; T.heatLv = -1; T.overflow = false; T.topping = false;
+    T.splats.forEach(s => { if (s.el.parentNode) s.el.remove(); });
+    T.splats = []; T.toppingOptions = []; T.lastWipeSfxT = 0;
+    T.splatEl.innerHTML = ''; T.trayBtnsEl.innerHTML = '';
+    T.clothEl.classList.remove('show', 'idle');
+    T.el.classList.remove('dragging', 'celebrate', 'overflowing', 'picking', 'wrong-shake');
+    clearTimeout(T.wrongT);
     T.madeEl.textContent = '0';
     T.shelfEl.innerHTML = '';
     T.toastEl.classList.remove('show');
@@ -1283,6 +1672,7 @@ function startGame() {
     T.madeEl.parentElement.classList.remove('bump');
     T.orderImg.src = CAKES[0].img;
     setOrder(t);
+    updateHeatUI(T);
     renderTeam(t);
   });
   timerEl.textContent = fmtTime(G.duration);
@@ -1321,6 +1711,7 @@ function loop(ts) {
     if (!T.dragging) T.speed *= Math.exp(-dt * 7);
     else T.speed *= Math.exp(-dt * 1.6);
   }
+  updateHeat(dt);
   whiskUpdate();
   if (remaining <= 0) { endGame(); return; }
   G.raf = requestAnimationFrame(loop);
@@ -1348,6 +1739,7 @@ function togglePause(show) {
 }
 function clearDrags() {
   drags.clear();
+  wipes.clear();
   G.teams.forEach(T => { T.dragging = false; T.speed = 0; T.el.classList.remove('dragging'); });
 }
 function abortToStart() {
@@ -1447,6 +1839,8 @@ function loadState() {
       settings.low = !!s.low;
       if (Array.isArray(s.names) && s.names.length === 2) {
         settings.names = [0, 1].map(i => (typeof s.names[i] === 'string' && s.names[i].trim()) ? s.names[i].trim().slice(0, 12) : DEFAULT_NAMES[i]);
+        // 예전 기본 이름이 저장돼 있으면 새 기본 이름(꼬마 요리사 케이크)으로 옮김
+        settings.names = settings.names.map(n => n === LEGACY_NAME1 ? DEFAULT_NAMES[1] : n);
       }
     }
     const se = JSON.parse(localStorage.getItem(STORE_SERIES) || 'null');
@@ -1546,9 +1940,15 @@ window.__cakehouse = {
       target: DIFF[settings.difficulty].target, progress: T.p,
       order: T.order ? T.order.id : null, orderName: T.order ? T.order.name : null,
       speed: T.speed, dragging: T.dragging,
+      heat: +T.heat.toFixed(3), heatLv: T.heatLv, overflow: T.overflow, topping: T.topping,
+      splats: T.splats.filter(s => !s.dead).length, splatPos: T.splats.filter(s => !s.dead).map(s => ({ x: s.x, y: s.y, r: s.r })),
+      cloth: T.clothEl.classList.contains('show'), clothIdle: T.clothEl.classList.contains('idle'),
+      tray: T.el.classList.contains('picking'), toppingOptions: [...T.toppingOptions],
       bowl: Math.round(T.bowlEl.getBoundingClientRect().width),
       bowlRect: (() => { const r = T.bowlEl.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; })(),
+      zoneRect: (() => { const r = T.zoneEl.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })(),
     })),
+    over: { ...OVER },
     audio: { paused: bgm.paused, currentTime: bgm.currentTime, muted: bgm.muted, volume: bgm.volume, src: bgm.currentSrc },
   }),
   start: () => startGame(),
