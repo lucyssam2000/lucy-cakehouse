@@ -4,7 +4,7 @@
 
 - 주소: https://lucyssam2000.github.io/lucy-cakehouse/
 - 한 화면(100dvh) 고정: 전자칠판·데스크톱(1920×1080 · 1366×768)에서는 두 팀이 왼쪽·오른쪽, 세로 휴대폰(390×844)에서는 위·아래로 놓입니다. 스크롤·화면 밀림이 없습니다.
-- 스마트폰·전자칠판 터치 잠금: `contextmenu`·`auxclick`·`selectstart`·`dragstart`·`touchmove` 차단, `user-select:none`, `touch-action:none`, `overscroll-behavior:none` (팀 이름 입력칸만 글자 선택·입력 허용).
+- 스마트폰·전자칠판 인게임 화면 완전 고정: 게임 중에는 `html`·`body`에 `in-game` 클래스가 붙어 `position:fixed; inset:0; height:100dvh; overflow:hidden; overscroll-behavior:none; touch-action:none; user-select:none` 로 꽉 잠기고, `touchmove`·`gesturestart/change/end`·`wheel`·`contextmenu`·`selectstart`·`dragstart`를 모두 `preventDefault`로 차단해 **휘핑·행주 닦기 중에 손가락으로 화면을 아무리 문지르고 밀어도 스크롤·당겨서 새로고침·핀치줌·좌우 스와이프로 화면이 날아가지 않습니다** (결과 화면까지 잠금 유지, 시작 화면의 팀 이름 입력칸만 글자 선택·입력 허용). `viewport` 메타도 `maximum-scale=1.0, user-scalable=no, viewport-fit=cover`.
 - **멀티터치**: 왼쪽 팀과 오른쪽 팀이 **동시에** 볼을 빙글빙글 돌려도 `pointerId`별로 독립 추적해 서로 끊기지 않습니다.
 
 ## 놀이 방법

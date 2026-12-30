@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#fff3df" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -42,6 +42,12 @@ body{
   font-family:var(--font-body);font-weight:500;color:var(--ink);
   background:#f7e7cf;user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none;touch-action:none;overscroll-behavior:none;
+}
+/* 🔒 인게임(body.in-game) 화면 완전 고정: 스크롤·당겨서 새로고침·핀치줌·좌우 스와이프 뒤로가기·바운스 원천 차단 */
+html.in-game,body.in-game{
+  position:fixed !important;inset:0 !important;width:100% !important;height:100% !important;height:100dvh !important;
+  overflow:hidden !important;overscroll-behavior:none !important;overscroll-behavior-x:none !important;overscroll-behavior-y:none !important;
+  touch-action:none !important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
 button{font-family:inherit;color:inherit}
 img{pointer-events:none}
@@ -921,15 +927,47 @@ function whiskSilence() {
    터치 잠금 (우클릭·선택·드래그·핀치줌 차단, 팀 이름 입력창만 허용)
    ============================================================ */
 (function touchLock() {
-  const isEditable = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
-  const block = e => { e.preventDefault(); e.stopPropagation(); return false; };
-  document.addEventListener('contextmenu', e => { if (!isEditable(e.target)) block(e); }, { capture: true, passive: false });
-  document.addEventListener('auxclick', e => { if (!isEditable(e.target)) block(e); }, { capture: true, passive: false });
-  document.addEventListener('selectstart', e => { if (!isEditable(e.target)) block(e); }, { capture: true, passive: false });
-  document.addEventListener('dragstart', e => { if (!isEditable(e.target)) block(e); }, { capture: true, passive: false });
-  document.addEventListener('touchmove', e => { if (!isEditable(e.target)) e.preventDefault(); }, { capture: true, passive: false });
-  document.addEventListener('gesturestart', e => { if (!isEditable(e.target)) block(e); }, { capture: true, passive: false });
-  document.addEventListener('dblclick', e => { if (!isEditable(e.target)) block(e); }, { capture: true, passive: false });
+  const isEditable = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+  const inGame = () => document.documentElement.classList.contains('in-game') || document.body.classList.contains('in-game');
+  const on = (target, type, fn) => target.addEventListener(type, fn, { capture: true, passive: false });
+
+  // 인게임 중에는 어떤 요소 위에서도 무조건 차단(게임 화면엔 입력칸이 없음).
+  // 시작 화면에서는 팀 이름 입력칸만 예외로 허용.
+  const guard = fn => e => { if (!inGame() && isEditable(e.target)) return; fn(e); };
+  const block = guard(e => { e.preventDefault(); e.stopPropagation(); return false; });
+
+  ['contextmenu', 'auxclick', 'selectstart', 'dragstart', 'dblclick'].forEach(type => on(document, type, block));
+
+  // iOS·안드로이드 핀치줌·회전 제스처 차단
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => {
+    on(document, type, e => { e.preventDefault(); return false; });
+    on(window, type, e => { e.preventDefault(); return false; });
+  });
+
+  // touchmove: 인게임 중 무조건 preventDefault → 스크롤·당겨서 새로고침·화면 밀림 완벽 차단.
+  // 휘핑·행주 닦기는 pointermove 좌표로 동작하므로 preventDefault 해도 게임 로직은 정상.
+  const onTouchMove = e => {
+    if (inGame()) { e.preventDefault(); return false; }
+    if (!isEditable(e.target)) { e.preventDefault(); return false; }
+  };
+  on(document, 'touchmove', onTouchMove);
+  on(window, 'touchmove', onTouchMove);
+
+  // wheel: 인게임 중 스크롤·핀치(ctrl+wheel) 무조건 차단, 시작 화면에서도 핀치줌은 차단
+  const onWheel = e => {
+    if (inGame() || e.ctrlKey || e.metaKey) { e.preventDefault(); return false; }
+  };
+  on(document, 'wheel', onWheel);
+  on(window, 'wheel', onWheel);
+
+  // 혹시라도 스크롤이 생기면 즉시 0으로 되돌림
+  window.addEventListener('scroll', () => {
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  }, { passive: true });
+  document.addEventListener('scroll', () => {
+    const de = document.documentElement;
+    if (de.scrollLeft || de.scrollTop) { de.scrollLeft = 0; de.scrollTop = 0; }
+  }, { capture: true, passive: true });
 })();
 
 /* ============================================================
@@ -1646,6 +1684,11 @@ function fmtTime(sec) {
 function showScreen(name) {
   Object.entries(screens).forEach(([k, el]) => el.classList.toggle('show', k === name));
   document.body.dataset.screen = name;
+  // 🔒 게임 진행 중(인게임·결과 화면)에는 화면 완전 고정 잠금 클래스 부착
+  const locked = name === 'game' || name === 'result';
+  document.documentElement.classList.toggle('in-game', locked);
+  document.body.classList.toggle('in-game', locked);
+  if (locked && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
 }
 function startGame() {
   readNames();
