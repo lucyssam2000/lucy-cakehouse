@@ -461,16 +461,16 @@ body[data-screen="game"] #bg::after{
 }
 .cloth svg{width:100%;height:100%;display:block;overflow:visible}
 
-.topping-tray{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.9dvh,12px);padding:clamp(5px,1.1dvh,12px);border-radius:18px;background:rgba(255,249,238,.74);backdrop-filter:blur(2px);touch-action:none}
+.topping-tray{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.9dvh,12px);padding:clamp(5px,1.1dvh,12px);border-radius:18px;background:rgba(255,249,238,.74);backdrop-filter:blur(2px);touch-action:none;pointer-events:auto}
 .team.picking .topping-tray{display:flex;animation:trayIn .32s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes trayIn{0%{opacity:0;transform:scale(.82)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
 .tray-title{font-family:var(--font-title);font-size:clamp(13px,calc(var(--bowl)*.068),30px);color:#7a4a1e;background:#fff7e4;border:2px solid #eac997;border-radius:999px;padding:.06em .8em;white-space:nowrap;box-shadow:0 2px 0 rgba(200,160,110,.35);line-height:1.25}
-.topping-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,.9dvh,12px);width:min(100%,480px)}
-.topping-btn{display:flex;align-items:center;justify-content:center;gap:.26em;min-width:0;
-  font-family:var(--font-title);font-size:clamp(13px,calc(var(--bowl)*.095),30px);color:#5a3620;line-height:1.1;
+.topping-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1dvh,14px);width:min(100%,560px)}
+.topping-btn{display:flex;align-items:center;justify-content:center;gap:.26em;min-width:0;min-height:clamp(46px,7.4dvh,84px);
+  font-family:var(--font-title);font-size:clamp(13px,calc(var(--bowl)*.095),32px);color:#5a3620;line-height:1.1;
   background:linear-gradient(180deg,#fffdf6,#fff0d6);border:3px solid #e3b77f;border-radius:clamp(12px,1.8dvh,20px);
-  padding:clamp(4px,.85dvh,12px) clamp(4px,.45vw,10px);cursor:pointer;white-space:nowrap;
-  box-shadow:0 4px 0 #cf9c64, 0 8px 14px rgba(140,90,40,.18);touch-action:none}
+  padding:clamp(6px,1dvh,14px) clamp(4px,.5vw,12px);cursor:pointer;white-space:nowrap;position:relative;z-index:1;
+  box-shadow:0 4px 0 #cf9c64, 0 8px 14px rgba(140,90,40,.18);touch-action:none;pointer-events:auto}
 .topping-btn .tp-emoji{font-size:1.55em;line-height:1;flex:0 0 auto}
 .topping-btn .tp-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .topping-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #cf9c64}
@@ -971,6 +971,46 @@ function whiskSilence() {
 })();
 
 /* ============================================================
+   터치 탭 구제 (드리프트 탭 → pointerup에서 click 1회 보내기)
+   인게임 touchmove preventDefault가 손가락이 ~10px 이상 미끄러진 터치의 click 합성까지
+   막아 버려 버튼이 '잘 안 눌러지던' 문제를 모든 버튼에서 없앤다.
+   - 버튼 위에서 누른 손가락이 같은 버튼 위에서 떨어지면 click을 대신 한 번 실행
+   - 같은 터치 뒤에 브라우저가 뒤늦게 보내는 click은 가로채 중복 실행 방지
+   - 마우스·키보드 click은 그대로 통과
+   ============================================================ */
+(function tapBridge() {
+  const pend = new Map();
+  let lastEl = null, lastT = 0, synthFiring = false;
+  const btnOf = el => (el && el.closest) ? el.closest('button') : null;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const b = btnOf(e.target);
+    if (!b || b.disabled) return;
+    pend.set(e.pointerId, b);
+  }, { capture: true, passive: true });
+  document.addEventListener('pointerup', e => {
+    const b = pend.get(e.pointerId);
+    pend.delete(e.pointerId);
+    if (!b) return;
+    if (btnOf(e.target) !== b || !b.isConnected || b.disabled) return;
+    lastEl = b; lastT = performance.now();
+    synthFiring = true;
+    try { b.click(); } catch (err) {} finally { synthFiring = false; }
+  }, { capture: true, passive: true });
+  document.addEventListener('pointercancel', e => { pend.delete(e.pointerId); }, { capture: true, passive: true });
+  document.addEventListener('click', e => {
+    if (synthFiring) return;                                    // 위에서 대신 보낸 click은 그대로 통과
+    if (!lastEl) return;
+    if (performance.now() - lastT > 600) { lastEl = null; return; }
+    if (btnOf(e.target) === lastEl) {                           // 같은 제스처의 뒤따르는 브라우저 click은 중복이므로 차단
+      lastEl = null;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, { capture: true });
+})();
+
+/* ============================================================
    아레나 구성
    ============================================================ */
 function spiralPath() {
@@ -1159,7 +1199,7 @@ function buildArena() {
     celebrateT: 0, wrongT: 0,
     /* 💥 넘침 · 🧽 행주 · 🍓 토핑 고르기 상태 (팀별 완전 독립) */
     heat: 0, heatLv: -1, overflow: false, topping: false,
-    splats: [], toppingOptions: [], lastWipeSfxT: 0,
+    splats: [], toppingOptions: [], lastWipeSfxT: 0, pickT: 0, pickId: '',
   }));
   G.teams.forEach((T) => {
     const z = T.zoneEl;
@@ -1168,11 +1208,30 @@ function buildArena() {
     z.addEventListener('pointerup', onZoneUp);
     z.addEventListener('pointercancel', onZoneUp);
     z.addEventListener('lostpointercapture', onZoneUp);
-    T.trayEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.topping-btn');
+    /* 🍓 토핑 버튼: 손가락이 '닿는 순간'(pointerdown) 바로 선택.
+       인게임 touchmove preventDefault 때문에 손가락이 살짝만 움직여도 click이 아예 오지 않아
+       '토핑이 잘 안 눌러지던' 문제를 없앤다. 같은 터치 뒤에 오는 click은 1회 가드로 중복 실행 방지. */
+    const onToppingPick = (e) => {
+      const btn = e.target.closest && e.target.closest('.topping-btn');
       if (!btn || !T.trayEl.contains(btn)) return;
-      pickTopping(T.t, btn.dataset.topping);
-    });
+      const id = btn.dataset.topping;
+      if (e.type === 'pointerdown') {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (!T.topping) return;
+        e.preventDefault();
+        e.stopPropagation();
+        T.pickT = performance.now();
+        T.pickId = id;
+        pickTopping(T.t, id);
+        return;
+      }
+      // click: 같은 제스처의 pointerdown에서 이미 처리한 선택이면 무시(키보드 Enter/Space는 그대로 동작)
+      if (T.pickT && performance.now() - T.pickT < 900 && T.pickId === id) return;
+      e.stopPropagation();
+      pickTopping(T.t, id);
+    };
+    T.trayEl.addEventListener('pointerdown', onToppingPick);
+    T.trayEl.addEventListener('click', onToppingPick);
   });
 }
 
@@ -1430,9 +1489,14 @@ function enterTopping(t) {
   T.topping = true;
   T.accum = DIFF[settings.difficulty].target;
   T.speed = 0;
-  for (const [pid, d] of [...drags]) if (d.team === t) drags.delete(pid);
+  for (const [pid, d] of [...drags]) {
+    if (d.team !== t) continue;
+    drags.delete(pid);
+    try { T.zoneEl.releasePointerCapture(pid); } catch (err) {}   // 100% 도달 순간 남아 있던 포인터 캡처까지 깔끔히 해제
+  }
   T.dragging = false;
   T.el.classList.remove('dragging');
+  T.pickT = 0; T.pickId = '';
   // 보기 4개: 주문 케이크의 정답 토핑 1 + 오답 토핑 3 (순서는 섞기)
   const wrong = CAKES.filter(c => c.id !== T.order.id).sort(() => Math.random() - 0.5).slice(0, 3);
   const opts = [T.order, ...wrong].sort(() => Math.random() - 0.5);
@@ -1702,7 +1766,7 @@ function startGame() {
     T.dragging = false; T.p = 0; T.order = null; T.lastMoveT = 0; T.lastSwishT = 0;
     T.heat = 0; T.heatLv = -1; T.overflow = false; T.topping = false;
     T.splats.forEach(s => { if (s.el.parentNode) s.el.remove(); });
-    T.splats = []; T.toppingOptions = []; T.lastWipeSfxT = 0;
+    T.splats = []; T.toppingOptions = []; T.lastWipeSfxT = 0; T.pickT = 0; T.pickId = '';
     T.splatEl.innerHTML = ''; T.trayBtnsEl.innerHTML = '';
     T.clothEl.classList.remove('show', 'idle');
     T.el.classList.remove('dragging', 'celebrate', 'overflowing', 'picking', 'wrong-shake');
